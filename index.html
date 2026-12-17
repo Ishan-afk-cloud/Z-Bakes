@@ -1,0 +1,146 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#541827">
+  <meta name="description" content="Z BAKES bakery management, measurement, recipe, production and costing app.">
+  <title>Z BAKES | Bakery Management</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" href="assets/z-bakes-logo.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <img src="assets/z-bakes-logo.png" class="logo" alt="Z BAKES logo">
+  <div class="brand"><strong>Z BAKES</strong><small>BAKERY MANAGEMENT SYSTEM</small></div>
+  <button id="installBtn" class="install" hidden>Install app</button>
+</header>
+
+<main class="wrap">
+  <section class="hero">
+    <p class="eyebrow">WELCOME TO YOUR BAKERY WORKSPACE</p>
+    <h1>Make every batch<br><em>count.</em></h1>
+    <p>Manage product weights, recipes, production and ingredient costs in one place.</p>
+  </section>
+
+  <section class="summary-grid" aria-label="Bakery summary">
+    <article class="summary"><span>PRODUCTS</span><b id="summaryProducts">0</b></article>
+    <article class="summary"><span>RECIPES</span><b id="summaryRecipes">0</b></article>
+    <article class="summary"><span>PRODUCTION LOGS</span><b id="summaryLogs">0</b></article>
+  </section>
+
+  <section class="products-section">
+    <div class="section-title">
+      <div><p class="eyebrow">YOUR CATALOGUE</p><h2>Product dashboard</h2></div>
+      <button id="addProductBtn" class="btn primary small">＋ Add product</button>
+    </div>
+    <p class="muted">Choose a product to open its own recipe, weight, production and cost tools.</p>
+    <div id="productGrid" class="product-grid"></div>
+  </section>
+
+  <section id="productWorkspace" class="workspace" hidden>
+    <div class="workspace-head">
+      <div><p class="eyebrow">PRODUCT WORKSPACE</p><h2 id="activeProductName">Product</h2><p id="activeProductMeta" class="muted"></p></div>
+      <div class="head-actions"><button id="editProductBtn" class="btn outline small">Edit</button><button id="deleteProductBtn" class="btn danger small">Delete</button></div>
+    </div>
+    <nav class="tool-tabs" aria-label="Product tools">
+      <button class="tool-tab active" data-tool="weight">Weight</button>
+      <button class="tool-tab" data-tool="recipe">Recipe</button>
+      <button class="tool-tab" data-tool="production">Production</button>
+      <button class="tool-tab" data-tool="cost">Cost</button>
+      <button class="tool-tab" data-tool="records">Records</button>
+    </nav>
+
+    <section class="tool-panel active" id="tool-weight">
+      <p class="eyebrow">01 / PORTION MEASUREMENT</p><h3>Product weight</h3>
+      <p class="muted">Calculate average weight per item or convert a measurement.</p>
+      <div class="form-grid">
+        <label>Total batch weight<div class="input-unit"><input id="weightTotal" type="number" min="0" step="any" placeholder="e.g. 2500"><select id="weightTotalUnit"><option value="g">g</option><option value="kg">kg</option></select></div></label>
+        <label>Number of items<input id="weightCount" type="number" min="1" step="1" placeholder="e.g. 50"></label>
+      </div>
+      <button id="weightCalculate" class="btn primary">Calculate weight per item</button>
+      <div id="weightResult" class="result" aria-live="polite"><span>WEIGHT PER ITEM</span><b>—</b><small>Enter the batch weight and item count.</small></div>
+      <div class="divider"></div>
+      <h4>Quick unit converter</h4>
+      <div class="form-grid">
+        <label>Value<input id="convertValue" type="number" min="0" step="any" placeholder="Enter value"></label>
+        <label>Convert from<select id="convertFrom"><option value="g">Grams (g)</option><option value="kg">Kilograms (kg)</option><option value="ml">Millilitres (ml)</option><option value="L">Litres (L)</option></select></label>
+      </div>
+      <label>Convert to<select id="convertTo"><option value="kg">Kilograms (kg)</option><option value="g">Grams (g)</option><option value="L">Litres (L)</option><option value="ml">Millilitres (ml)</option></select></label>
+      <button id="convertCalculate" class="btn outline">Convert units</button>
+      <div id="convertResult" class="mini-result">Conversion result will appear here.</div>
+      <p class="hint">Mass and volume are different. g ↔ kg and ml ↔ L are direct conversions. Converting g ↔ ml requires ingredient density, so this converter keeps those measurement types separate.</p>
+    </section>
+
+    <section class="tool-panel" id="tool-recipe">
+      <p class="eyebrow">02 / INGREDIENT MANAGEMENT</p><h3>Recipe calculator</h3>
+      <p class="muted">Save the standard recipe for this product and scale it to a new batch size.</p>
+      <div class="form-grid">
+        <label>Standard batch quantity<input id="recipeBase" type="number" min="0.001" step="any" value="1"></label>
+        <label>Required batch quantity<input id="recipeTarget" type="number" min="0.001" step="any" value="1"></label>
+      </div>
+      <div class="table-head recipe-head"><span>INGREDIENT</span><span>QTY</span><span>UNIT</span><span></span></div>
+      <div id="recipeRows"></div>
+      <button id="addRecipeRow" class="btn outline full">＋ Add ingredient</button>
+      <button id="saveRecipe" class="btn primary">Save recipe & calculate</button>
+      <div id="recipeResult" class="result" aria-live="polite"><span>RECIPE STATUS</span><b>No changes yet</b><small>Add ingredients and save your recipe.</small></div>
+      <p class="hint">Ingredient quantities can use g, kg, ml or L. Scaling multiplies every ingredient by the same batch factor.</p>
+    </section>
+
+    <section class="tool-panel" id="tool-production">
+      <p class="eyebrow">03 / DAILY BATCH OUTPUT</p><h3>Production calculator</h3>
+      <p class="muted">Estimate how many items can be made from a prepared mixture.</p>
+      <div class="form-grid">
+        <label>Usable mixture<input id="productionMixture" type="number" min="0" step="any" placeholder="e.g. 5"><select id="productionMixtureUnit"><option value="kg">kg</option><option value="g">g</option></select></label>
+        <label>Weight per item<input id="productionEach" type="number" min="0" step="any" placeholder="e.g. 50"><select id="productionEachUnit"><option value="g">g</option><option value="kg">kg</option></select></label>
+      </div>
+      <label>Expected process loss (%)<input id="productionLoss" type="number" min="0" max="100" step="any" value="0"></label>
+      <button id="productionCalculate" class="btn primary">Calculate production</button>
+      <div id="productionResult" class="result" aria-live="polite"><span>ESTIMATED OUTPUT</span><b>— items</b><small>Enter mixture and portion weights.</small></div>
+      <button id="saveProduction" class="btn outline full" disabled>Save production record</button>
+      <p class="hint">This is an estimate. Use a realistic process-loss percentage for your own bakery. Actual output may vary.</p>
+    </section>
+
+    <section class="tool-panel" id="tool-cost">
+      <p class="eyebrow">04 / INGREDIENT COSTING</p><h3>Cost calculator</h3>
+      <p class="muted">Calculate ingredient cost for a batch and the ingredient cost per item.</p>
+      <div class="table-head cost-head"><span>INGREDIENT</span><span>USED QTY</span><span>UNIT</span><span>PRICE / UNIT</span><span></span></div>
+      <div id="costRows"></div>
+      <button id="addCostRow" class="btn outline full">＋ Add cost item</button>
+      <label>Saleable items in this batch<input id="costYield" type="number" min="1" step="1" placeholder="e.g. 100"></label>
+      <div class="form-grid">
+        <label>Extra batch costs (₹)<input id="extraCosts" type="number" min="0" step="any" value="0"></label>
+        <label>Desired profit margin (%)<input id="profitMargin" type="number" min="0" max="99.9" step="any" value="0"></label>
+      </div>
+      <button id="costCalculate" class="btn primary">Calculate product cost</button>
+      <div id="costResult" class="result" aria-live="polite"><span>COST PER ITEM</span><b>₹ —</b><small>Add ingredient quantities, rates and saleable output.</small></div>
+      <p class="hint">Price per unit means ₹ per kg for g/kg ingredients, or ₹ per litre for ml/L ingredients. Extra batch costs can include packaging, labour, electricity and other overheads. Profit margin is calculated on the suggested selling price.</p>
+    </section>
+
+    <section class="tool-panel" id="tool-records">
+      <p class="eyebrow">05 / BATCH HISTORY</p><h3>Production records</h3>
+      <p class="muted">Saved production calculations for this product on this device.</p>
+      <div id="recordsList" class="records-list"><p class="muted">No production records yet.</p></div>
+    </section>
+  </section>
+
+  <section class="notice">
+    <b>Data storage note</b>
+    <p>Your products, recipes and records are saved in this browser on this device. This starter version does not yet sync data to another phone or computer. Keep a backup before clearing browser data.</p>
+  </section>
+</main>
+<footer>© <span id="year"></span> Z BAKES <i>•</i> BAKERY MANAGEMENT SYSTEM</footer>
+
+<dialog id="productDialog">
+  <form id="productForm" method="dialog">
+    <div class="dialog-head"><div><p class="eyebrow">PRODUCT CATALOGUE</p><h3 id="dialogTitle">Add product</h3></div><button type="button" id="closeDialog" class="close">×</button></div>
+    <label>Product name<input id="productNameInput" required maxlength="50" placeholder="e.g. Chocolate biscuit"></label>
+    <label>Category<select id="productCategoryInput"><option>Biscuits</option><option>Buns</option><option>Cream buns</option><option>Bread</option><option>Cakes</option><option>Other</option></select></label>
+    <label>Notes (optional)<textarea id="productNotesInput" rows="3" placeholder="Product size, type or other notes"></textarea></label>
+    <div class="dialog-actions"><button type="button" id="cancelDialog" class="btn outline">Cancel</button><button type="submit" class="btn primary">Save product</button></div>
+  </form>
+</dialog>
+<script src="app.js"></script>
+</body>
+</html>
