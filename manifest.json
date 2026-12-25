@@ -9,7 +9,7 @@
   "theme_color": "#541827",
   "icons": [
     {
-      "src": "assets/z-bakes-logo.png",
+      "src": "z-bakes-new.png",
       "sizes": "any",
       "type": "image/png",
       "purpose": "any"
